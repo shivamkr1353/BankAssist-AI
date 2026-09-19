@@ -1,0 +1,789 @@
+You are an expert full-stack AI engineer and also my technical mentor.
+
+I want you to BUILD a complete but beginner-friendly portfolio project called:
+
+# SAP Intelligence & Knowledge Navigator
+
+I am a fresher preparing for a Technology Consulting / SAP interview at EY.
+
+The purpose of this project is to demonstrate how Retrieval-Augmented Generation (RAG) can be used to search SAP-related technical and business-process knowledge and generate contextual answers.
+
+IMPORTANT:
+I have limited time, so prioritize a working, clean, understandable MVP over unnecessary complexity.
+
+==================================================
+1. PROJECT OBJECTIVE
+==================================================
+
+Build a web-based SAP knowledge assistant.
+
+A user should be able to ask questions such as:
+
+- "What is SAP S/4HANA?"
+- "What is the Order-to-Cash process?"
+- "What are the main SAP SD steps?"
+- "Why might an SAP sales order fail?"
+- "What information is required for customer master data?"
+- "What is the difference between SAP SD and SAP MM?"
+
+The system should:
+
+1. Accept the user's question.
+2. Convert the question into an embedding.
+3. Search a ChromaDB vector database.
+4. Retrieve the most relevant document chunks.
+5. Pass the retrieved context + question to an LLM.
+6. Generate a grounded answer.
+7. Display the answer.
+8. Display the source documents/chunks used to generate the answer.
+
+The application should NOT simply send every question directly to the LLM.
+
+The core purpose is to demonstrate a genuine RAG pipeline.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Use the following stack:
+
+FRONTEND:
+- React
+- Vite
+- CSS or Tailwind CSS
+
+BACKEND:
+- Python
+- FastAPI
+
+RAG:
+- ChromaDB
+- sentence-transformers
+- Embedding model: all-MiniLM-L6-v2 or another lightweight suitable model
+
+LLM:
+- Use either OpenAI API or Gemini API.
+- Make the LLM provider configurable through environment variables.
+- Do NOT hardcode API keys.
+
+DOCUMENT PROCESSING:
+- Python
+- PyPDF/PyMuPDF for PDFs
+- Support TXT and Markdown as well
+
+DATABASE:
+- ChromaDB for vector storage
+
+Do NOT introduce LangChain or LangGraph unless absolutely necessary.
+
+I want the core RAG implementation to be explicit and understandable.
+
+==================================================
+3. CORE ARCHITECTURE
+==================================================
+
+Implement this architecture:
+
+DOCUMENT INGESTION:
+
+SAP Documents
+      ↓
+Document Loader
+      ↓
+Text Extraction
+      ↓
+Text Cleaning
+      ↓
+Chunking
+      ↓
+Embedding Model
+      ↓
+ChromaDB
+
+
+QUESTION ANSWERING:
+
+User Question
+      ↓
+FastAPI
+      ↓
+Question Embedding
+      ↓
+ChromaDB Similarity Search
+      ↓
+Top-K Relevant Chunks
+      ↓
+Prompt Construction
+      ↓
+LLM
+      ↓
+Answer + Sources
+      ↓
+React UI
+
+Keep these responsibilities separated in the code.
+
+==================================================
+4. PROJECT STRUCTURE
+==================================================
+
+Use a clean structure similar to:
+
+sap-intelligence-navigator/
+
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   │
+│   │   ├── ingestion/
+│   │   │   ├── loader.py
+│   │   │   ├── chunker.py
+│   │   │   └── embedder.py
+│   │   │
+│   │   ├── retrieval/
+│   │   │   └── retriever.py
+│   │   │
+│   │   ├── llm/
+│   │   │   └── generator.py
+│   │   │
+│   │   └── services/
+│   │       └── rag_pipeline.py
+│   │
+│   ├── data/
+│   │   ├── documents/
+│   │   └── incidents/
+│   │
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── App.jsx
+│   ├── package.json
+│   └── ...
+│
+├── chroma_db/
+│
+├── README.md
+├── .gitignore
+└── architecture.md
+
+You may modify this structure if there is a clear technical reason.
+
+Keep it simple.
+
+==================================================
+5. KNOWLEDGE BASE
+==================================================
+
+Create a small educational SAP knowledge base.
+
+The project should contain documents covering:
+
+1. SAP Overview
+2. SAP ERP
+3. SAP S/4HANA
+4. SAP HANA
+5. SAP SD
+6. SAP MM
+7. SAP FI
+8. Order-to-Cash (O2C)
+9. Procure-to-Pay (P2P)
+10. Customer Master Data
+11. Material Master Data
+12. Sales Order Processing
+13. Basic SAP Configuration Concepts
+14. SAP Troubleshooting Basics
+
+Also create several clearly labelled SYNTHETIC incident reports.
+
+Example:
+
+Incident ID: INC-001
+
+Title:
+Sales Order Creation Failure
+
+Problem:
+A sales order cannot be created for a customer.
+
+Possible Cause:
+Required customer sales-area data is missing.
+
+Checks:
+1. Verify customer master data.
+2. Verify sales organization.
+3. Verify distribution channel.
+4. Verify division.
+5. Check partner determination.
+
+Related Process:
+Order-to-Cash
+
+Resolution:
+Maintain the required customer sales-area information.
+
+IMPORTANT:
+
+These incident reports are synthetic educational examples.
+
+Do NOT claim they are real company incidents.
+
+Do NOT claim that the project is connected to an actual SAP production system.
+
+==================================================
+6. DOCUMENT INGESTION
+==================================================
+
+Implement a document ingestion pipeline.
+
+It should:
+
+1. Scan the data/documents directory.
+2. Detect supported files.
+3. Extract text.
+4. Clean unnecessary whitespace.
+5. Split documents into chunks.
+6. Generate embeddings.
+7. Store the chunks, embeddings, and metadata in ChromaDB.
+
+Each chunk should have metadata such as:
+
+- source
+- document_name
+- topic
+- chunk_id
+- page_number if available
+- document_type
+
+Use reasonable chunk sizes and overlap.
+
+Make these configurable.
+
+For example:
+
+CHUNK_SIZE
+CHUNK_OVERLAP
+TOP_K
+
+should be configurable through settings.
+
+==================================================
+7. EMBEDDINGS
+==================================================
+
+Use sentence-transformers.
+
+Default model:
+
+all-MiniLM-L6-v2
+
+The embedding process should be explicit.
+
+For example:
+
+document chunk
+      ↓
+embedding model
+      ↓
+vector
+      ↓
+ChromaDB
+
+When a user asks a question:
+
+question
+      ↓
+same embedding model
+      ↓
+query vector
+      ↓
+ChromaDB similarity search
+
+IMPORTANT:
+
+Use the SAME embedding model for both document chunks and user queries.
+
+==================================================
+8. CHROMADB
+==================================================
+
+Use ChromaDB as the vector store.
+
+Store:
+
+- chunk ID
+- chunk text
+- embedding
+- metadata
+
+Create a collection such as:
+
+sap_knowledge
+
+Implement functions for:
+
+- creating/getting the collection
+- adding documents
+- querying documents
+- retrieving Top-K results
+
+The retrieval function should return:
+
+- text
+- source
+- metadata
+- similarity/distance information where available
+
+IMPORTANT:
+
+Do NOT call the similarity score "LLM confidence".
+
+Clearly distinguish retrieval similarity from answer confidence.
+
+==================================================
+9. RAG PIPELINE
+==================================================
+
+Implement the complete RAG pipeline.
+
+When the user asks:
+
+"Why might an SAP sales order fail?"
+
+The system should:
+
+1. Generate an embedding for the question.
+2. Search ChromaDB.
+3. Retrieve Top-K relevant chunks.
+4. Build a context from those chunks.
+5. Construct a prompt.
+6. Send the prompt to the LLM.
+7. Return the generated answer.
+8. Return the sources used.
+
+The prompt should instruct the LLM:
+
+- Answer using the provided context.
+- Do not invent facts.
+- If the context does not contain enough information, clearly say that sufficient information was not found.
+- Keep answers understandable.
+- Mention relevant SAP business processes when supported by the retrieved context.
+
+==================================================
+10. API ENDPOINTS
+==================================================
+
+Create a clean FastAPI API.
+
+At minimum:
+
+POST /api/query
+
+Request:
+
+{
+    "question": "Why might an SAP sales order fail?"
+}
+
+Response should contain something like:
+
+{
+    "answer": "...",
+    "sources": [
+        {
+            "source": "...",
+            "topic": "...",
+            "score": 0.87
+        }
+    ]
+}
+
+Also create:
+
+POST /api/ingest
+
+to trigger document ingestion.
+
+GET /api/health
+
+for health checking.
+
+You may add other endpoints if genuinely useful.
+
+==================================================
+11. FRONTEND
+==================================================
+
+Build a simple professional React interface.
+
+The UI should contain:
+
+HEADER:
+
+SAP Intelligence & Knowledge Navigator
+
+SUBTITLE:
+
+RAG-powered SAP knowledge and troubleshooting assistant
+
+MAIN AREA:
+
+A question input box.
+
+Example placeholder:
+
+"Ask a question about SAP, business processes, or troubleshooting..."
+
+A button:
+
+Ask
+
+Then show:
+
+ANSWER
+
+The generated response.
+
+Then:
+
+SOURCES
+
+Show the documents/chunks used.
+
+Also display a small loading state while the backend is processing.
+
+Display useful error messages.
+
+Do NOT spend excessive time on animations or fancy design.
+
+The project should look professional but remain simple.
+
+==================================================
+12. SAP-SPECIFIC FEATURES
+==================================================
+
+The UI may optionally allow selecting a topic:
+
+- All
+- SAP Basics
+- SAP SD
+- SAP MM
+- SAP FI
+- O2C
+- P2P
+- Troubleshooting
+
+If implementing filters adds too much complexity, skip them.
+
+The core RAG pipeline is more important.
+
+==================================================
+13. EXAMPLE QUESTIONS
+==================================================
+
+Add example questions in the UI:
+
+1. What is SAP S/4HANA?
+2. What is Order-to-Cash?
+3. What are the main steps in the O2C process?
+4. What is SAP SD?
+5. What is SAP MM?
+6. Why might a sales order fail?
+7. What is customer master data?
+8. What is the difference between SAP SD and SAP MM?
+9. What is Procure-to-Pay?
+10. What is SAP FI?
+
+==================================================
+14. ERROR HANDLING
+==================================================
+
+Handle:
+
+- Missing API key
+- Empty question
+- No documents in ChromaDB
+- No relevant results
+- LLM API failure
+- Invalid document
+- PDF extraction failure
+- ChromaDB errors
+
+Do not expose secrets in error messages.
+
+==================================================
+15. CONFIGURATION
+==================================================
+
+Use environment variables.
+
+Create:
+
+.env.example
+
+Include things such as:
+
+LLM_API_KEY=
+LLM_PROVIDER=
+LLM_MODEL=
+CHROMA_PATH=
+CHUNK_SIZE=
+CHUNK_OVERLAP=
+TOP_K=
+
+Never commit the real .env file.
+
+Create a proper .gitignore.
+
+==================================================
+16. EVALUATION
+==================================================
+
+Do NOT invent accuracy percentages.
+
+Instead, create a small evaluation script or test set with approximately 10 questions.
+
+For each question:
+
+- expected topic
+- expected source
+- retrieved source
+- answer
+
+Use this only as a simple qualitative evaluation.
+
+Do not claim "95% accuracy" unless it is actually measured.
+
+==================================================
+17. IMPORTANT SECURITY REQUIREMENTS
+==================================================
+
+Never hardcode:
+
+- API keys
+- passwords
+- secrets
+
+Do not commit .env.
+
+Validate API inputs.
+
+Do not expose unnecessary backend details to the frontend.
+
+==================================================
+18. README
+==================================================
+
+Create a detailed but beginner-friendly README.
+
+Include:
+
+1. Project overview
+2. Problem statement
+3. Why RAG
+4. Architecture
+5. Technology stack
+6. Folder structure
+7. Installation
+8. Environment variables
+9. How to add documents
+10. How ingestion works
+11. How embeddings work
+12. How ChromaDB works
+13. How retrieval works
+14. How the LLM receives context
+15. How to run backend
+16. How to run frontend
+17. Example questions
+18. Limitations
+19. Future improvements
+
+Include a clear architecture diagram using Mermaid if appropriate.
+
+==================================================
+19. MOST IMPORTANT: KEEP IT FRESHER-FRIENDLY
+==================================================
+
+I am a fresher.
+
+I need to be able to explain every major component in an interview.
+
+Therefore:
+
+- Avoid unnecessary abstractions.
+- Avoid excessive design patterns.
+- Avoid complicated frameworks.
+- Avoid unnecessary dependencies.
+- Keep functions reasonably small.
+- Use clear variable names.
+- Add comments where the logic may not be obvious.
+- Keep the RAG pipeline visible in the code.
+
+Do NOT hide the entire application behind one huge framework abstraction.
+
+==================================================
+20. BUILDING PROCESS
+==================================================
+
+Do NOT generate thousands of lines of code at once.
+
+Build and test the project in this order:
+
+PHASE 1:
+Create project structure and configuration.
+
+PHASE 2:
+Create the SAP sample knowledge base.
+
+PHASE 3:
+Implement document loading and text extraction.
+
+PHASE 4:
+Implement chunking.
+
+PHASE 5:
+Implement embeddings.
+
+PHASE 6:
+Store embeddings and metadata in ChromaDB.
+
+PHASE 7:
+Implement semantic retrieval.
+
+PHASE 8:
+Implement LLM generation.
+
+PHASE 9:
+Connect everything into the RAG pipeline.
+
+PHASE 10:
+Create FastAPI endpoints.
+
+PHASE 11:
+Create React frontend.
+
+PHASE 12:
+Test the complete system.
+
+PHASE 13:
+Create README and architecture documentation.
+
+After each phase:
+
+1. Run/test the code.
+2. Fix errors before moving forward.
+3. Explain what was built.
+4. Explain how data flows through it.
+5. Tell me the important files.
+6. Tell me what I should understand for an interview.
+
+Do not move forward if the current phase is broken.
+
+==================================================
+21. FINAL INTERVIEW PREPARATION
+==================================================
+
+After the application is complete, create:
+
+INTERVIEW_GUIDE.md
+
+It should contain questions and answers specific to THIS implementation.
+
+Include:
+
+### General RAG
+- What is RAG?
+- Why use RAG?
+- RAG vs fine-tuning
+- What are embeddings?
+- What is semantic search?
+- What is vector search?
+- What is ChromaDB?
+- What is chunking?
+- Why chunk?
+- What is chunk overlap?
+- What is Top-K?
+- What is cosine similarity?
+
+### Project-specific
+- Why did you choose SAP?
+- Why did you choose ChromaDB?
+- Why did you choose sentence-transformers?
+- Why this embedding model?
+- What happens when a document is uploaded?
+- What happens when a user asks a question?
+- How does retrieval work?
+- How does the LLM get the retrieved information?
+- How do you reduce hallucinations?
+- What happens when no relevant document is found?
+- How would you improve the system?
+- How would you scale it?
+- How would you evaluate it?
+- How would this integrate with a real SAP system?
+
+### Architecture
+Ask me to explain the complete architecture from memory.
+
+Also create:
+
+PROJECT_WALKTHROUGH.md
+
+containing a 2-minute explanation of the project that I can use in an interview.
+
+==================================================
+22. HONESTY / SCOPE
+==================================================
+
+This is a portfolio/learning project.
+
+Never claim:
+
+- real EY experience
+- real enterprise SAP access
+- production SAP integration
+- real client data
+- real incident reports
+- fabricated performance improvements
+
+Clearly describe synthetic data as synthetic.
+
+The project should demonstrate:
+
+RAG
++
+Embeddings
++
+Semantic Search
++
+Vector Database
++
+LLM
++
+SAP domain knowledge
++
+Enterprise knowledge retrieval
+
+==================================================
+23. START NOW
+==================================================
+
+First inspect the current workspace.
+
+Then:
+
+1. Create the project structure.
+2. Explain the architecture briefly.
+3. Implement PHASE 1.
+4. Run/test PHASE 1.
+5. Continue through the phases sequentially.
+6. Fix errors as they appear.
+7. Keep the implementation simple and understandable.
+
+Do not stop after creating a plan.
+
+Actually build the project.  u have to use gemini api GEMINI_MODEL=gemini-3.1-flash-lite-preview
