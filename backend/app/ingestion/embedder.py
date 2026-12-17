@@ -1,8 +1,8 @@
 """
-Embedder — Converts text into vector embeddings using sentence-transformers.
+Embedder — Converts text into 384-dimensional vector embeddings using sentence-transformers.
 
-Uses the same model for both document chunks and user queries
-to ensure consistent embedding space.
+Uses the same model (all-MiniLM-L6-v2) for both document chunks and user queries
+to ensure a consistent embedding space.
 """
 
 from typing import List
@@ -14,10 +14,7 @@ _model = None
 
 
 def get_model() -> SentenceTransformer:
-    """
-    Load the embedding model (singleton pattern).
-    The model is loaded once and reused for all subsequent calls.
-    """
+    """Load the embedding model (singleton pattern)."""
     global _model
     if _model is None:
         print(f"Loading embedding model: {EMBEDDING_MODEL}...")
@@ -27,33 +24,16 @@ def get_model() -> SentenceTransformer:
 
 
 def embed_texts(texts: List[str]) -> List[List[float]]:
-    """
-    Generate embeddings for a list of texts (used during document ingestion).
-    
-    Args:
-        texts: List of text strings to embed.
-    
-    Returns:
-        List of embedding vectors (each is a list of floats).
-    """
+    """Generate embeddings for a list of document chunk texts."""
+    if not texts:
+        return []
     model = get_model()
-    embeddings = model.encode(texts, show_progress_bar=True)
+    embeddings = model.encode(texts, show_progress_bar=False)
     return embeddings.tolist()
 
 
 def embed_query(query: str) -> List[float]:
-    """
-    Generate an embedding for a single query (used during question answering).
-    
-    IMPORTANT: Uses the SAME model as embed_texts to ensure
-    the query and documents are in the same embedding space.
-    
-    Args:
-        query: The user's question.
-    
-    Returns:
-        A single embedding vector (list of floats).
-    """
+    """Generate an embedding for a single query using the same model."""
     model = get_model()
     embedding = model.encode(query)
     return embedding.tolist()

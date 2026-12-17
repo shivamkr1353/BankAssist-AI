@@ -1,23 +1,33 @@
-export default function SourcesList({ sources }) {
+export default function SourcesList({ sources, title = "Retrieved Sources" }) {
   if (!sources || sources.length === 0) return null;
 
   return (
-    <div className="sources-section">
-      <h2 className="section-title">Sources</h2>
+    <div className="sources-block">
+      <div className="sources-block-header">
+        <span className="sources-block-title">{title}</span>
+        <span className="sources-count-pill">{sources.length} chunks</span>
+      </div>
       <div className="sources-grid">
-        {sources.map((source, i) => (
+        {sources.map((src, i) => (
           <div key={i} className="source-card">
-            <div className="source-header">
-              <span className="source-badge">{source.document_type === "incident" ? "Incident" : "Knowledge"}</span>
-              <span className="source-topic">{source.topic}</span>
-              {source.relevance_score !== null && (
+            <div className="source-card-top">
+              <span className="badge badge-navy">
+                {src.banking_category || src.topic || "Banking Knowledge"}
+              </span>
+              {src.page_number && (
+                <span className="badge badge-orange">Page {src.page_number}</span>
+              )}
+              {src.relevance_score !== null && src.relevance_score !== undefined && (
                 <span className="source-score">
-                  Relevance: {(source.relevance_score * 100).toFixed(1)}%
+                  Similarity: {(src.relevance_score * 100).toFixed(1)}%
                 </span>
               )}
             </div>
-            <p className="source-file">{source.source}</p>
-            <p className="source-preview">{source.chunk_preview}</p>
+            <div className="source-doc-name">{src.document_name || src.source}</div>
+            {src.source && src.source !== src.document_name && (
+              <div className="source-origin">{src.source}</div>
+            )}
+            <p className="source-preview">{src.chunk_preview}</p>
           </div>
         ))}
       </div>

@@ -1,29 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1329"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2942" />
+      <stop offset="100%" stop-color="#1e3a5f" />
     </linearGradient>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00d2ff"/>
-      <stop offset="100%" stop-color="#0066ff"/>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ea580c" />
     </linearGradient>
   </defs>
-
-  <!-- Container -->
-  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
-  <rect width="62" height="62" x="1" y="1" rx="15" stroke="#334155" stroke-width="1.5" stroke-opacity="0.6"/>
-
-  <!-- Compass / Tech Navigator Ring -->
-  <circle cx="32" cy="32" r="20" stroke="#1e293b" stroke-width="3"/>
-  <circle cx="32" cy="32" r="20" stroke="url(#accentGrad)" stroke-width="2.5" stroke-dasharray="90 35" stroke-linecap="round"/>
-
-  <!-- Center Navigator Star -->
-  <path d="M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z" fill="url(#accentGrad)"/>
-  
-  <!-- Small Accent Stars for AI/Intelligence motif -->
-  <path d="M46 14 L47.5 19.5 L53 21 L47.5 22.5 L46 28 L44.5 22.5 L39 21 L44.5 19.5 Z" fill="#38bdf8" opacity="0.85"/>
-
-  <!-- Core White Dot -->
-  <circle cx="32" cy="32" r="4" fill="#ffffff"/>
+  <rect width="64" height="64" rx="14" fill="url(#navyGrad)" />
+  <path
+    d="M32 12L14 21V25H50V21L32 12Z"
+    fill="#ffffff"
+    fill-opacity="0.95"
+  />
+  <rect x="18" y="28" width="5" height="16" rx="1.5" fill="#ffffff" fill-opacity="0.9" />
+  <rect x="29.5" y="28" width="5" height="16" rx="1.5" fill="#ffffff" fill-opacity="0.9" />
+  <rect x="41" y="28" width="5" height="16" rx="1.5" fill="#ffffff" fill-opacity="0.9" />
+  <rect x="14" y="46" width="36" height="5" rx="2" fill="url(#orangeGrad)" />
+  <circle cx="50" cy="14" r="5" fill="url(#orangeGrad)" />
 </svg>

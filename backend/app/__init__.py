@@ -1,1 +1,1 @@
-# SAP Intelligence & Knowledge Navigator - Backend Application
+# BankAssist AI – Banking Intelligence & Sales Copilot (Backend Application)

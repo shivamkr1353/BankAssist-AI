@@ -1,56 +1,95 @@
 /**
- * API Service — Handles all communication with the FastAPI backend.
+ * API Service — Handles all communication with the BankAssist AI FastAPI backend.
  */
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
-/**
- * Ask a question to the RAG pipeline.
- * @param {string} question - The SAP-related question.
- * @returns {Promise<{answer: string, sources: Array}>}
- */
-export async function askQuestion(question) {
-  const response = await fetch(`${API_BASE}/api/query`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, options);
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(error.detail || `Request failed with status ${response.status}`);
   }
-
   return response.json();
 }
 
-/**
- * Trigger document ingestion.
- * @returns {Promise<{status: string, message: string, documents_loaded: number, chunks_stored: number}>}
- */
-export async function triggerIngest() {
-  const response = await fetch(`${API_BASE}/api/ingest`, {
+export function checkHealth() {
+  return request("/api/health");
+}
+
+export function getDashboard() {
+  return request("/api/dashboard");
+}
+
+export function sendChatMessage(question, category = null, history = []) {
+  return request("/api/chat", {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question,
+      category: category && category !== "All" ? category : null,
+      history,
+    }),
   });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.detail || `Ingestion failed with status ${response.status}`);
-  }
-
-  return response.json();
 }
 
-/**
- * Check backend health.
- * @returns {Promise<{status: string, collection_count: number}>}
- */
-export async function checkHealth() {
-  const response = await fetch(`${API_BASE}/api/health`);
+export function getDocuments() {
+  return request("/api/documents");
+}
 
-  if (!response.ok) {
-    throw new Error("Backend is not reachable");
-  }
+export function uploadDocument(file, bankingCategory, source) {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (bankingCategory) formData.append("banking_category", bankingCategory);
+  if (source) formData.append("source", source);
 
-  return response.json();
+  return request("/api/ingest", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export function syncKnowledgeBase() {
+  return request("/api/ingest", { method: "POST" });
+}
+
+export function deleteDocument(documentId) {
+  return request(`/api/documents/${encodeURIComponent(documentId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function compareProducts(productA, productB) {
+  return request("/api/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ product_a: productA, product_b: productB }),
+  });
+}
+
+export function analyzeObjection(objection, productContext = null) {
+  return request("/api/sales/objection", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      objection,
+      product_context: productContext && productContext !== "General" ? productContext : null,
+    }),
+  });
+}
+
+export function analyzeCustomerRequirements(profile) {
+  return request("/api/customer/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+}
+
+export function summarizeInteraction(notes) {
+  return request("/api/customer/summarize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ notes }),
+  });
 }

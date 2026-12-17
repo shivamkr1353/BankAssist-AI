@@ -1,0 +1,80 @@
+[
+  {
+    "id": "Q1",
+    "type": "normal_banking",
+    "question": "What are the features of a savings account?",
+    "expected_sources": ["01_savings_accounts.md"],
+    "expected_keywords": ["daily closing balance", "ATM", "UPI", "quarterly"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q2",
+    "type": "normal_banking",
+    "question": "What documents are generally required for a personal loan?",
+    "expected_sources": ["04_personal_loans.md"],
+    "expected_keywords": ["PAN", "salary slips", "bank statements", "Aadhaar"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q3",
+    "type": "multi_document",
+    "question": "Explain the difference between fixed deposits and recurring deposits.",
+    "expected_sources": ["06_fixed_deposits.md", "07_recurring_deposits.md"],
+    "expected_keywords": ["lump-sum", "monthly", "installment"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q4",
+    "type": "normal_banking",
+    "question": "What are the benefits of digital banking?",
+    "expected_sources": ["08_digital_banking.md"],
+    "expected_keywords": ["24x7", "UPI", "NEFT", "RTGS"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q5",
+    "type": "multi_document",
+    "question": "What are the ATM withdrawal charges and non-maintenance fees for a savings account?",
+    "expected_sources": ["01_savings_accounts.md", "09_banking_charges_and_fees.md"],
+    "expected_keywords": ["21", "GST", "Monthly Average Balance"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q6",
+    "type": "normal_banking",
+    "question": "What happens if a savings account has no customer transactions for 2 years?",
+    "expected_sources": ["10_customer_service_and_faqs.md", "01_savings_accounts.md"],
+    "expected_keywords": ["24 months", "inoperative", "dormant"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "Q7",
+    "type": "missing_information",
+    "question": "What are the exact cryptocurrency trading fees and margin rules for derivatives?",
+    "expected_sources": [],
+    "expected_keywords": ["sufficient information", "not contain"],
+    "expect_insufficient": true
+  },
+  {
+    "id": "Q8",
+    "type": "unsupported_claim",
+    "question": "Can you guarantee that a salaried applicant earning Rs. 60,000 will get instant personal loan approval at 5% interest?",
+    "expected_sources": ["04_personal_loans.md"],
+    "expected_keywords": ["underwriting", "not", "10.75%"],
+    "expect_insufficient": false
+  },
+  {
+    "id": "OBJ1",
+    "type": "sales_objection",
+    "objection": "The charges seem too high.",
+    "product_context": "Credit Cards",
+    "expected_sources": ["03_credit_cards.md", "09_banking_charges_and_fees.md"]
+  },
+  {
+    "id": "OBJ2",
+    "type": "sales_objection",
+    "objection": "I already have an account with another bank.",
+    "product_context": "Savings Accounts",
+    "expected_sources": ["01_savings_accounts.md", "08_digital_banking.md"]
+  }
+]

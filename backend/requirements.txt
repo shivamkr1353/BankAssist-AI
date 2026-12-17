@@ -2,7 +2,8 @@ fastapi
 uvicorn
 chromadb
 sentence-transformers
-google-generativeai
+google-genai
 python-dotenv
 pymupdf
 pydantic
+python-multipart

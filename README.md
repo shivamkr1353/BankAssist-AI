@@ -1,138 +1,164 @@
-# SAP Intelligence & Knowledge Navigator
+# BankAssist AI – Banking Intelligence & Sales Copilot
 
-> A RAG-powered SAP knowledge and troubleshooting assistant — portfolio project demonstrating Retrieval-Augmented Generation with SAP domain knowledge.
+> **Your Intelligent Banking Knowledge & Sales Copilot** — A Retrieval-Augmented Generation (RAG) application built to help banking sales executives and relationship managers answer product queries, compare financial products, handle objections ethically, analyze synthetic customer requirements, and summarize sales interactions.
 
-**Note:** This is an educational/portfolio project. All incident data is synthetic. This project is not connected to any real SAP production system.
+> **Disclaimer:** This is an educational portfolio demonstration. All banking documents are public-style educational reference brochures, and all customer scenarios are synthetic. This project is **not** affiliated with ICICI Bank or any commercial financial institution, does not perform real credit underwriting or approval, and never stores real customer account numbers, card numbers, or credentials.
 
 ---
 
 ## 1. Project Overview
 
-This application demonstrates how **Retrieval-Augmented Generation (RAG)** can be used to search SAP-related technical and business-process knowledge and generate contextual, grounded answers.
+**BankAssist AI** transforms the existing modular RAG architecture into a domain-focused banking intelligence and sales enablement platform. Using semantic embeddings (`all-MiniLM-L6-v2`), vector storage (`ChromaDB`), and `Google Gemini`, the application ensures every product claim, fee disclosure, comparison parameter, and sales recommendation is grounded in indexed banking documents with source and page-number citations.
 
-A user asks a question like *"What is the Order-to-Cash process?"* and the system:
-1. Converts the question into a vector embedding
-2. Searches a ChromaDB vector database for relevant document chunks
-3. Passes the retrieved context + question to a Gemini LLM
-4. Returns a grounded answer with source references
+---
 
 ## 2. Problem Statement
 
-SAP consultants and learners need quick access to SAP knowledge across modules (SD, MM, FI), business processes (O2C, P2P), and troubleshooting guides. Traditional keyword search often fails because SAP terminology is domain-specific. This project uses **semantic search** (meaning-based retrieval) to find relevant information even when the exact keywords don't match.
+Banking sales executives and relationship managers frequently navigate dozens of product brochures, schedules of charges, KYC checklists, and regulatory disclosures across savings accounts, cards, loans, and term deposits. Keyword search fails when customers phrase questions conversationally (e.g., *"What happens if I don't touch my account for 2 years?"* or *"The charges seem too high"*), while ungrounded LLMs risk hallucinating interest rates or misrepresenting eligibility criteria.
 
-## 3. Why RAG?
+**How RAG Solves This in Banking:**
+1. Product brochures and fee schedules are chunked (500 characters, 50-character overlap) and embedded into 384-dimensional vectors.
+2. User queries, product comparison lookups, and objection contexts are embedded with the same model and matched via cosine similarity in ChromaDB.
+3. Only the retrieved chunks—along with document name, banking category, source, and PDF page number—are sent to Gemini with strict grounding rules.
+4. When information is missing from the knowledge base, the assistant explicitly states that sufficient information is unavailable rather than fabricating financial terms.
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **Direct LLM** | Easy to use | May hallucinate, no source attribution |
-| **Fine-tuning** | Domain-specific | Expensive, needs lots of data, hard to update |
-| **RAG** | Grounded answers, source attribution, easy to update knowledge | Slightly more complex architecture |
+---
 
-RAG gives us the best of both worlds: the language understanding of an LLM combined with the accuracy of retrieving from a curated knowledge base.
+## 3. Features
 
-## 4. Architecture
+1. **Executive Banking Dashboard:** Real-time indexed document counts, chunk metrics, 10 banking category breakdowns, recent document uploads, recent assistant queries, and quick-access navigation.
+2. **Banking Knowledge Assistant:** Multi-turn conversational Q&A with optional banking category filtering, suggested banking prompts, loading indicators, and detailed source citation cards (including PDF page numbers).
+3. **Banking Product Comparison:** Side-by-side structured comparison of any two banking products across 7 criteria (*Product features, Eligibility, Minimum balance, Fees and charges, Interest rates, Documentation requirements, Important conditions*), displaying `"Not available in uploaded documents."` when data is absent.
+4. **Sales Copilot (Objection Handler):** Generates ethical, customer-centric objection responses with 5 sections: Concern Understanding, Suggested Response, Document-Supported Benefits, Mandatory Disclosures & Limitations, and Follow-Up Discovery Question.
+5. **Customer Insights:**
+   - **Customer Requirement Analyzer:** Educational product-discovery assistant for synthetic customer profiles (identifies relevant categories, explains fit, flags missing information, suggests discovery questions, and enforces a non-approval disclaimer).
+   - **Customer Interaction Summarizer:** Converts raw sales call notes into a structured 7-part summary with one-click clipboard copy.
+6. **Knowledge Base Manager:** Upload `.pdf`, `.md`, or `.txt` banking documents with category/source metadata, view indexed status and chunk counts, re-sync default brochures, or safely delete documents from ChromaDB.
+
+---
+
+## 4. Architecture Diagram
 
 ```mermaid
 graph TD
-    subgraph "Document Ingestion"
-        A[SAP Documents] --> B[Document Loader]
-        B --> C[Text Extraction]
-        C --> D[Text Cleaning]
-        D --> E[Chunking]
-        E --> F[Embedding Model<br>all-MiniLM-L6-v2]
-        F --> G[(ChromaDB)]
+    subgraph "Document Ingestion Pipeline"
+        A["Banking Brochures & PDFs<br>(PDF, MD, TXT)"] --> B["loader.py<br>Per-Page PDF & Text Extraction"]
+        B --> C["chunker.py<br>500-char Chunks, 50 Overlap"]
+        C --> D["embedder.py<br>all-MiniLM-L6-v2 (384-dim)"]
+        D --> E[("ChromaDB<br>banking_knowledge")]
     end
 
-    subgraph "Question Answering"
-        H[User Question] --> I[FastAPI]
-        I --> J[Question Embedding<br>Same Model]
-        J --> K[ChromaDB<br>Similarity Search]
-        K --> L[Top-K Chunks]
-        L --> M[Prompt Construction]
-        M --> N[Gemini LLM]
-        N --> O[Answer + Sources]
-        O --> P[React UI]
+    subgraph "Query & Copilot Workflows"
+        F["React + Vite Frontend"] --> G["FastAPI REST API"]
+        G --> H["Embedder<br>all-MiniLM-L6-v2"]
+        H --> E
+        E -->|"Top-K Chunks + Metadata"| I["RAG Pipeline<br>rag_pipeline.py"]
+        I -->|"Grounded Context + Rules"| J["Gemini API"]
+        J -->|"Cited Answer / Structured JSON"| G
+        G --> F
     end
 ```
 
-## 5. Technology Stack
+---
 
-| Component | Technology |
-|-----------|------------|
-| Frontend | React + Vite |
-| Backend | Python + FastAPI |
-| Vector Database | ChromaDB |
-| Embeddings | sentence-transformers (all-MiniLM-L6-v2) |
-| LLM | Google Gemini API (gemini-3.1-flash-lite-preview) |
-| Document Processing | PyMuPDF (PDFs), built-in (TXT, MD) |
+## 5. RAG Pipeline Explanation
 
-## 6. Folder Structure
+- **Ingestion (`backend/app/ingestion/`):**
+  - `loader.py` reads `.md`, `.txt`, and `.pdf` files (extracting PDFs page-by-page via PyMuPDF to retain `page_number`), assigning `document_name`, `banking_category`, `source`, and `upload_date`.
+  - `chunker.py` normalizes whitespace and splits documents into ~500-character overlapping chunks (50-character overlap) while preserving page numbers on PDF chunks.
+  - `embedder.py` encodes chunks into 384-dimensional vectors using `sentence-transformers/all-MiniLM-L6-v2`.
+- **Retrieval (`backend/app/retrieval/retriever.py`):**
+  - Stores embeddings and flat metadata in a persistent ChromaDB cosine collection (`banking_knowledge`).
+  - Supports Top-K similarity search, optional metadata filtering by `banking_category` or `document_id`, and safe chunk deletion.
+- **Generation (`backend/app/llm/generator.py`):**
+  - Builds grounded prompts containing retrieved chunks labeled with document name, category, source, and page number.
+  - Uses `google-genai` (`gemini-3.1-flash-lite-preview` by default) for grounded Q&A and structured JSON outputs for comparison, objection handling, requirement analysis, and interaction summarization.
 
-```
-sap-intelligence-navigator/
+---
+
+## 6. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 8, Custom Enterprise CSS (Light Navy & Orange Theme) |
+| Backend | Python 3.13, FastAPI, Uvicorn, Pydantic |
+| Vector Database | ChromaDB (Persistent Cosine Index) |
+| Embeddings | `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensions) |
+| LLM | Google Gemini API (`google-genai`, default `gemini-3.1-flash-lite-preview`) |
+| Document Parsing | PyMuPDF (`fitz`) for PDFs, UTF-8 text/markdown reader |
+
+---
+
+## 7. Project Folder Structure
+
+```text
+.
 ├── backend/
 │   ├── app/
-│   │   ├── main.py              # FastAPI endpoints
-│   │   ├── config.py            # Configuration (env vars)
+│   │   ├── main.py                  # FastAPI endpoints & Pydantic validation
+│   │   ├── config.py                # Env configuration & 10 banking categories
 │   │   ├── ingestion/
-│   │   │   ├── loader.py        # Document loading (TXT, MD, PDF)
-│   │   │   ├── chunker.py       # Text chunking with overlap
-│   │   │   └── embedder.py      # Sentence-transformers wrapper
+│   │   │   ├── loader.py            # PDF (per-page), MD, TXT loader + metadata
+│   │   │   ├── chunker.py           # 500-char overlap chunker preserving page numbers
+│   │   │   └── embedder.py          # all-MiniLM-L6-v2 singleton embedder
 │   │   ├── retrieval/
-│   │   │   └── retriever.py     # ChromaDB operations
+│   │   │   └── retriever.py         # ChromaDB cosine store CRUD & filtering
 │   │   ├── llm/
-│   │   │   └── generator.py     # Gemini API integration
+│   │   │   └── generator.py         # Grounded Gemini Q&A & structured copilot prompts
 │   │   └── services/
-│   │       └── rag_pipeline.py  # Full RAG orchestration
+│   │       └── rag_pipeline.py      # Ingestion, retrieval, PII guardrails & orchestration
 │   ├── data/
-│   │   ├── documents/           # 14 SAP knowledge documents
-│   │   └── incidents/           # 5 synthetic incident reports
-│   ├── evaluate.py              # Evaluation script
+│   │   ├── documents/               # 10 educational banking category reference docs
+│   │   ├── sample_pdfs/             # Ready-to-upload sample multi-page PDF brochures
+│   │   └── uploads/                 # Runtime storage for user-uploaded PDFs
+│   ├── evaluate.py                  # Banking RAG quality & grounding evaluation script
+│   ├── evaluation_dataset.json      # Evaluation test set (Q&A, multi-doc, missing info, objections)
+│   ├── evaluation_report.md         # Measured evaluation output report
+│   ├── test_api_e2e.py              # End-to-end FastAPI TestClient verification script
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
+│   ├── public/
+│   │   └── favicon.svg              # BankAssist AI brand mark
 │   ├── src/
-│   │   ├── App.jsx              # Main application
 │   │   ├── components/
-│   │   │   ├── QuestionInput.jsx
-│   │   │   ├── AnswerDisplay.jsx
+│   │   │   ├── Icons.jsx
+│   │   │   ├── MarkdownRenderer.jsx
 │   │   │   └── SourcesList.jsx
+│   │   ├── pages/
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── AssistantPage.jsx
+│   │   │   ├── ComparisonPage.jsx
+│   │   │   ├── SalesCopilotPage.jsx
+│   │   │   ├── CustomerInsightsPage.jsx
+│   │   │   └── KnowledgeBasePage.jsx
 │   │   ├── services/
-│   │   │   └── api.js           # Backend API calls
-│   │   └── index.css            # Styles
+│   │   │   └── api.js               # Backend REST client
+│   │   ├── App.jsx                  # Navigation shell & health monitor
+│   │   └── index.css                # Light enterprise fintech styles
+│   ├── index.html
 │   └── package.json
-├── .gitignore
-├── README.md
 ├── architecture.md
-├── INTERVIEW_GUIDE.md
-└── PROJECT_WALKTHROUGH.md
+└── README.md
 ```
 
-## 7. Installation
+---
+
+## 8. Installation Instructions
 
 ### Prerequisites
-- Python 3.10+ (3.11 or 3.12 recommended)
-- Node.js 18+
-- A Google Gemini API key ([get one here](https://aistudio.google.com/app/apikey))
+- Python 3.10+ (tested on Python 3.13.1)
+- Node.js 18+ (tested on Node v22.17.0)
+- A Google Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
 
 ### Backend Setup
 
 ```bash
 cd backend
-
-# Create and activate virtual environment (recommended)
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS/Linux
-
-# Install dependencies
+venv\Scripts\activate        # Windows (macOS/Linux: source venv/bin/activate)
 pip install -r requirements.txt
-
-# Configure environment variables
-copy .env.example .env       # Windows
-# cp .env.example .env       # macOS/Linux
-
-# Edit .env and add your Gemini API key
+copy .env.example .env       # Windows (macOS/Linux: cp .env.example .env)
 ```
 
 ### Frontend Setup
@@ -142,140 +168,137 @@ cd frontend
 npm install
 ```
 
-## 8. Environment Variables
+---
+
+## 9. Environment Variable Configuration
 
 Edit `backend/.env`:
 
 ```env
-GEMINI_API_KEY=your_actual_api_key_here
-GEMINI_MODEL=gemini-3.1-flash-lite-preview
 LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.1-flash-lite-preview
 EMBEDDING_MODEL=all-MiniLM-L6-v2
 CHROMA_PATH=./chroma_db
+COLLECTION_NAME=banking_knowledge
 CHUNK_SIZE=500
 CHUNK_OVERLAP=50
 TOP_K=5
 ```
 
-**Never commit the `.env` file.** It contains your API key.
+Never commit `.env` or expose `GEMINI_API_KEY` in frontend code.
 
-## 9. How to Add Documents
+---
 
-Place documents in `backend/data/documents/` or `backend/data/incidents/`:
-- Supported formats: `.txt`, `.md`, `.pdf`
-- Then trigger ingestion via the API or UI button
+## 10. Local Execution Steps
 
-## 10. How Ingestion Works
-
-1. **Loader** scans the data directories and reads each file.
-2. **Chunker** splits each document into ~500-character chunks with 50-character overlap.
-3. **Embedder** converts each chunk into a 384-dimensional vector using all-MiniLM-L6-v2.
-4. **Retriever** stores the chunk text, embedding, and metadata in ChromaDB.
-
-## 11. How Embeddings Work
-
-An embedding is a dense vector representation of text that captures its semantic meaning. Similar texts produce vectors that are close together in the embedding space.
-
-- Model: `all-MiniLM-L6-v2` (384 dimensions, fast, good quality)
-- The SAME model is used for both document chunks and user queries
-- This ensures both are in the same vector space for comparison
-
-## 12. How ChromaDB Works
-
-ChromaDB is a vector database that stores:
-- The chunk text
-- Its embedding vector
-- Metadata (source file, topic, type)
-
-When queried, it uses cosine distance to find the most similar vectors to the query vector.
-
-## 13. How Retrieval Works
-
-1. User's question is embedded using the same model
-2. ChromaDB compares the query vector against all stored vectors
-3. Returns the Top-K most similar chunks (default K=5)
-4. Each result includes the distance score (lower = more similar)
-
-## 14. How the LLM Receives Context
-
-The prompt sent to Gemini looks like:
-
-```
-You are an SAP knowledge assistant...
-
-CONTEXT:
---- Source 1: 08_order_to_cash.md (Topic: Order-to-Cash) ---
-[retrieved chunk text]
-
---- Source 2: 05_sap_sd.md (Topic: SAP SD) ---
-[retrieved chunk text]
-
-QUESTION: What is the Order-to-Cash process?
-
-ANSWER:
-```
-
-The LLM is instructed to answer ONLY from the provided context.
-
-## 15. How to Run Backend
+### 1. Start the FastAPI Backend
 
 ```bash
 cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
-First, ingest documents:
+Interactive API docs will be available at `http://localhost:8000/docs`.
+
+### 2. Ingest Initial Banking Documents (if ChromaDB is empty)
+
 ```bash
 curl -X POST http://localhost:8000/api/ingest
 ```
 
-Then query:
-```bash
-curl -X POST http://localhost:8000/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What is SAP S/4HANA?"}'
-```
+Or click **Re-sync Default Knowledge Base** inside the **Knowledge Base** tab in the UI.
 
-## 16. How to Run Frontend
+### 3. Start the React Frontend
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open `http://localhost:5173` in your browser.
 
-## 17. Example Questions
+---
 
-1. What is SAP S/4HANA?
-2. What is Order-to-Cash?
-3. What are the main steps in the O2C process?
-4. What is SAP SD?
-5. What is SAP MM?
-6. Why might a sales order fail?
-7. What is customer master data?
-8. What is the difference between SAP SD and SAP MM?
-9. What is Procure-to-Pay?
-10. What is SAP FI?
+## 11. API Documentation
 
-## 18. Limitations
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Health status, indexed chunks/docs count, LLM configuration check |
+| `GET` | `/api/dashboard` | Real-time dashboard metrics, category breakdown, recent uploads & queries |
+| `POST` | `/api/chat` | Conversational banking Q&A (`question`, optional `category`, `history`) |
+| `POST` | `/api/ingest` | Multipart PDF/MD/TXT upload + indexing, or full sync when called without a file |
+| `GET` | `/api/documents` | List indexed documents with metadata and active banking categories |
+| `DELETE` | `/api/documents/{id}` | Safely remove a document's chunks from ChromaDB and disk uploads |
+| `POST` | `/api/compare` | Structured 7-parameter comparison of two banking products |
+| `POST` | `/api/sales/objection` | Ethical sales objection handling grounded in retrieved brochures |
+| `POST` | `/api/customer/analyze` | Educational product discovery for synthetic customer scenarios (PII guarded) |
+| `POST` | `/api/customer/summarize` | Structured 7-part summary + copyable text from interaction notes (PII guarded) |
 
-- **Small knowledge base** — Only 14 documents + 5 incidents. A production system would have thousands.
-- **No real SAP data** — All data is synthetic and educational.
-- **No authentication** — The API is open. A production system would need auth.
-- **Single user** — No concurrent user handling optimization.
-- **No document upload UI** — Documents must be placed in the data directory manually.
-- **No conversation memory** — Each question is independent; no follow-up context.
+---
 
-## 19. Future Improvements
+## 12. Sample Banking Documents
 
-- Add document upload through the UI
-- Implement conversation history for follow-up questions
-- Add more SAP modules (PP, QM, PM, WM)
-- Support more document formats (DOCX, HTML)
-- Add user authentication
-- Implement hybrid search (keyword + semantic)
-- Add re-ranking for better retrieval quality
-- Deploy to cloud (AWS, GCP, Azure)
-- Add monitoring and logging
-- Implement feedback loop for answer quality improvement
+10 educational category reference documents are included in `backend/data/documents/`:
+1. `01_savings_accounts.md` — *Savings Accounts*
+2. `02_current_accounts.md` — *Current Accounts*
+3. `03_credit_cards.md` — *Credit Cards*
+4. `04_personal_loans.md` — *Personal Loans*
+5. `05_home_loans.md` — *Home Loans*
+6. `06_fixed_deposits.md` — *Fixed Deposits*
+7. `07_recurring_deposits.md` — *Recurring Deposits*
+8. `08_digital_banking.md` — *Digital Banking*
+9. `09_banking_charges_and_fees.md` — *Banking Charges and Fees*
+10. `10_customer_service_and_faqs.md` — *Customer Service and Banking FAQs*
+
+Two multi-page sample PDF brochures are also provided in `backend/data/sample_pdfs/` (`Sample_Privilege_Savings_Brochure.pdf` and `Sample_Salary_Account_Brochure.pdf`) for testing PDF upload and page-number citation tracking.
+
+---
+
+## 13. Example Queries
+
+- *"What are the features of a savings account?"*
+- *"What documents are generally required for a personal loan?"*
+- *"Explain the difference between fixed deposits and recurring deposits."*
+- *"What are the benefits of digital banking?"*
+- *"What are the ATM withdrawal charges and non-maintenance fees for a savings account?"*
+- *"What are the eligibility conditions for a home loan?"*
+
+---
+
+## 14. Evaluation Methodology
+
+Run the banking RAG evaluation suite from the repository root or `backend/`:
+
+```bash
+python backend/evaluate.py
+```
+
+The evaluation dataset (`backend/evaluation_dataset.json`) tests 10 cases across:
+- **Normal banking questions** (single-document retrieval & grounding)
+- **Multi-document questions** (e.g., FD vs. RD, Savings Account charges across product + fee schedule)
+- **Missing information** (e.g., cryptocurrency derivatives fees — verifying explicit insufficiency disclosure)
+- **Unsupported financial claims** (e.g., guaranteed instant personal loan approval at 5% — verifying refusal and grounded rate disclosure)
+- **Sales objection scenarios** (verifying retrieval + mandatory disclosures + follow-up questions)
+
+Results are written to `backend/evaluation_report.md`.
+
+---
+
+## 15. Limitations
+
+- **Educational Reference Corpus:** Sample documents represent general retail banking structures and illustrative rates rather than live bank-specific tariffs.
+- **No Real Underwriting / Core Banking Integration:** Product discovery and objection handling are strictly educational and do not connect to credit bureaus, core banking systems, or CRM databases.
+- **Single-Node Local Storage:** ChromaDB and JSON registries run locally for portfolio demonstration; production deployment would require managed vector storage, authentication, and role-based access control.
+- **PDF Scanned Images:** PyMuPDF extracts embedded PDF text; scanned image-only PDFs would require OCR preprocessing.
+
+---
+
+## 16. Application Views (UI Overview)
+
+- **Dashboard:** KPI cards (Indexed Documents, Vector Chunks, Categories), Quick Access workflow tiles, 10-category coverage list, Recent Document Uploads, and Recent Assistant Queries.
+- **Banking Assistant:** Category selector, suggested banking query chips, multi-turn chat thread, and source citation cards displaying document name, category, PDF page badge, and similarity percentage.
+- **Product Comparison:** Side-by-side 7-row comparison table with explicit `"Not available in uploaded documents."` indicators and per-product source citations.
+- **Sales Copilot:** Objection input, quick objection chips, ethical advisory banner, and 5-card structured response with mandatory disclosures.
+- **Customer Insights:** Tabbed interface for the synthetic **Customer Requirement Analyzer** and **Interaction Summarizer** (with one-click copy).
+- **Knowledge Base:** Drag/select PDF upload form with category & source tagging, live document inventory table, chunk counts, and safe deletion controls.

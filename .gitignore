@@ -14,11 +14,14 @@ venv/
 backend/venv/
 backend/.venv/
 
-# ChromaDB data
+# ChromaDB & runtime data
 chroma_db/
 backend/chroma_db/
 test_chroma/
 backend/test_chroma/
+backend/data/uploads/
+backend/data/documents_registry.json
+backend/data/query_history.json
 
 # Node
 node_modules/

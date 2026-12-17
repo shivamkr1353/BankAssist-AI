@@ -6,34 +6,25 @@ Use this script when an interviewer asks: *"Tell me about a project you've worke
 
 ## The Script
 
-> I built an **SAP Intelligence & Knowledge Navigator** — a web-based assistant that answers SAP-related questions using a technique called **Retrieval-Augmented Generation**, or RAG.
+> I built **BankAssist AI – Banking Intelligence & Sales Copilot**, a Retrieval-Augmented Generation (RAG) web application designed to help banking sales executives and relationship managers answer customer queries, compare financial products, handle objections ethically, and structure customer interactions.
 >
-> **The problem** I wanted to solve is that SAP has vast technical documentation across many modules like SD, MM, and FI, plus business processes like Order-to-Cash and Procure-to-Pay. Finding specific answers quickly can be challenging, especially for consultants dealing with troubleshooting.
+> **The problem** I wanted to solve is that banking products—savings accounts, credit cards, personal loans, home loans, fixed deposits, and fee schedules—have detailed rules, charges, and eligibility disclosures spread across many brochures. Ungrounded LLMs risk hallucinating interest rates or fees, while basic keyword search misses conversational customer questions.
 >
 > **How it works** — the system has two main pipelines:
 >
-> First, the **ingestion pipeline**. I created a knowledge base of 14 SAP documents and 5 synthetic incident reports. These documents are loaded, split into smaller chunks of about 500 characters with overlap, and then each chunk is converted into a numerical vector — called an embedding — using a model called all-MiniLM-L6-v2 from sentence-transformers. These embeddings are stored in ChromaDB, which is a vector database.
+> First, the **ingestion pipeline**. It loads banking reference brochures and uploaded PDFs (extracting text page-by-page with PyMuPDF so PDF page numbers are preserved), splits them into 500-character chunks with 50-character overlap, and generates 384-dimensional embeddings using `all-MiniLM-L6-v2` from `sentence-transformers`. These chunks, vectors, and metadata are stored in a persistent ChromaDB cosine collection.
 >
-> Second, the **query pipeline**. When a user asks a question like "Why might a sales order fail?", the question is also converted into an embedding using the same model. ChromaDB then performs a similarity search to find the 5 most relevant document chunks. These chunks are passed as context to Google's Gemini API, which generates an answer grounded in the retrieved information. The answer is displayed along with the source documents.
+> Second, the **retrieval and copilot workflows**. When an executive asks a question, compares two products, handles a customer objection, or analyzes a synthetic customer scenario, the query is embedded with the same model, ChromaDB retrieves the Top-K matching chunks, and Google's Gemini API generates a strictly source-grounded response with document and page-number citations. If information is missing from the knowledge base, the assistant explicitly states so instead of inventing figures.
 >
-> **The tech stack** is React with Vite for the frontend, Python with FastAPI for the backend, ChromaDB for vector storage, sentence-transformers for embeddings, and the Gemini API for text generation.
+> **The tech stack** is React with Vite for the frontend, Python with FastAPI for the backend, ChromaDB for vector storage, `sentence-transformers` for embeddings, PyMuPDF for PDF processing, and the Gemini API for grounded generation.
 >
-> **Key design decisions**: I deliberately didn't use LangChain because I wanted the RAG pipeline to be explicit and understandable — every step is visible in the code. The LLM is instructed not to hallucinate and to clearly state when it doesn't have enough information.
->
-> **What I learned**: How embeddings capture semantic meaning, how vector similarity search works, the importance of chunking strategies, and how prompt engineering affects answer quality. I also learned about the trade-offs between different approaches like RAG versus fine-tuning.
+> **Key design decisions**: I kept the RAG pipeline explicit without heavy wrapper frameworks so every step—ingestion, chunking, embedding, cosine search, prompt grounding, and evaluation—is transparent and auditable. I also added input guardrails to block real card/PAN identifiers in synthetic customer workflows and built an evaluation suite testing retrieval relevance, multi-document queries, missing-information refusals, and ethical disclosures.
 
 ---
 
 ## Key Points to Emphasize
 
-1. **You understand RAG end-to-end** — not just using a framework, but knowing how each component works.
-2. **Domain relevance** — You chose SAP because it's directly relevant to the consulting role.
-3. **Practical decisions** — You can explain why you chose each technology.
-4. **Honest scope** — It's a portfolio project with synthetic data, not a production system.
-
-## If They Ask Follow-Up Questions
-
-- **"How does embedding work?"** → Text is converted to a 384-dimensional vector that captures its meaning. Similar texts produce similar vectors.
-- **"What's the difference between this and just asking ChatGPT?"** → RAG provides source attribution, reduces hallucinations, and can work with private/proprietary knowledge.
-- **"How would you scale this?"** → Use a managed vector DB like Pinecone, add caching, async ingestion, and deploy behind a load balancer.
-- **"What would you improve?"** → Hybrid search (keyword + semantic), conversation memory, re-ranking, and better chunking strategies.
+1. **End-to-end RAG mastery** — Explicit ingestion, chunking, embedding, cosine search, and grounded generation.
+2. **Banking & ethical sales focus** — Transparent fee disclosures, needs-first objection handling, and non-approval disclaimers on customer discovery.
+3. **Practical engineering** — PDF upload with page-number citations, document deletion, Pydantic validation, and measured RAG evaluation (`evaluate.py`).
+4. **Honest scope** — Portfolio project using public-style educational brochures and synthetic customer scenarios, not connected to any real bank or core banking system.
